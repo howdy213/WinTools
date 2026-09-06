@@ -7,7 +7,9 @@
 #include <strsafe.h>
 #include <tchar.h>
 #include <time.h>
+#include "WinUtils/UIAccess.h"
 using namespace std;
+using namespace WinUtils;
 
 // 常量定义
 const int DEFAULT_DELAY_SECONDS = 60;
@@ -42,6 +44,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance,
 	_In_ LPWSTR lpCmdLine,
 	_In_ int nCmdShow)
 {
+	UIAccess::PrepareForUIAccess();
 	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 	if (!ParseCommandLine(lpCmdLine, g_nCountdown, g_bShowDialog))
 	{
