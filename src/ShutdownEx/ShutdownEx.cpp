@@ -44,7 +44,7 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance,
 	_In_ LPWSTR lpCmdLine,
 	_In_ int nCmdShow)
 {
-	UIAccess::PrepareForUIAccess();
+	UIAccess::RequireUIAccess();
 	SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
 	if (!ParseCommandLine(lpCmdLine, g_nCountdown, g_bShowDialog))
 	{

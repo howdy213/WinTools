@@ -1,11 +1,12 @@
 ﻿#include "pch.h"
 #include <tchar.h>
 #include <shellapi.h>
-#include "uiaccess.h"
+#include "WinUtils/UIAccess.h"
 #include "Resource.h"
 #include <string>
 
 using namespace std;
+using namespace WinUtils;
 
 #define WM_CUSTOM_1     (WM_USER + 66)
 #define WM_TIME_CLEAR   (WM_USER + 67)
@@ -193,7 +194,7 @@ static int InitInstance(HINSTANCE hInst)
 {
 	(void)CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE);
 
-	DWORD dwErr = PrepareForUIAccess();
+	DWORD dwErr = UIAccess::RequireUIAccess();
 	g_hasUIAccess = (dwErr == ERROR_SUCCESS);
 	g_hInst = hInst;
 
