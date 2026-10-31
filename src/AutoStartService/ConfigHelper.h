@@ -1,8 +1,8 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 
-// ¶ÁÈ¡ÅäÖÃÎÄ¼şÖĞ [Config] ½ÚµÄÖ¸¶¨¼üÖµ
+// è¯»å–é…ç½®æ–‡ä»¶ä¸­ [Config] èŠ‚çš„æŒ‡å®šé”®å€¼
 std::wstring ReadConfigString(const std::wstring& section, const std::wstring& key, const std::wstring& defaultValue = L"");
 
-// »ñÈ¡µ±Ç°½ø³ÌËùÔÚÄ¿Â¼ÏÂµÄÅäÖÃÎÄ¼şÍêÕûÂ·¾¶
+// è·å–å½“å‰è¿›ç¨‹æ‰€åœ¨ç›®å½•ä¸‹çš„é…ç½®æ–‡ä»¶å®Œæ•´è·¯å¾„
 std::wstring GetConfigFilePath();

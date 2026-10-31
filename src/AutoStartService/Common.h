@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <WinUtils/WinPch.h>
 
 #include <windows.h>

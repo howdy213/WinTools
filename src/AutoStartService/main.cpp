@@ -1,4 +1,4 @@
-#include <WinUtils/WinPch.h>
+ï»¿#include <WinUtils/WinPch.h>
 
 #include <filesystem>
 #include <iostream>
@@ -31,7 +31,7 @@ static void CreateSampleIni(const wstring& path) {
     }
 }
 
-// ÉèÖÃ·şÎñÃèÊö£¨ÔÚ°²×°³É¹¦ºóµ÷ÓÃ£©
+// è®¾ç½®æœåŠ¡æè¿°ï¼ˆåœ¨å®‰è£…æˆåŠŸåè°ƒç”¨ï¼‰
 static bool SetServiceDescription(const std::wstring& serviceName, const std::wstring& description) {
     if (description.empty()) return true;
     UniqueScHandle scm(OpenSCManagerW(nullptr, nullptr, SC_MANAGER_ALL_ACCESS));
@@ -46,22 +46,22 @@ int wmain(int argc, wchar_t* argv[]) {
     Console console;
     console.setLocale();
 
-    // È·±£ÅäÖÃÎÄ¼ş´æÔÚ£¬²»´æÔÚÔò´´½¨Ê¾Àı
+    // ç¡®ä¿é…ç½®æ–‡ä»¶å­˜åœ¨ï¼Œä¸å­˜åœ¨åˆ™åˆ›å»ºç¤ºä¾‹
     std::wstring configPath = GetConfigFilePath();
     if (!filesystem::exists(configPath)) {
         CreateSampleIni(configPath);
-        // ¸Õ´´½¨Ê¾ÀıÅäÖÃ£¬´ËÊ±Ó¦ÌáÊ¾ÓÃ»§±à¼­ÅäÖÃºóÔÙ²Ù×÷
+        // åˆšåˆ›å»ºç¤ºä¾‹é…ç½®ï¼Œæ­¤æ—¶åº”æç¤ºç”¨æˆ·ç¼–è¾‘é…ç½®åå†æ“ä½œ
         if (argc == 1) {
-            wcout << L"ÅäÖÃÎÄ¼şÒÑ´´½¨£¬Çë¸ù¾İĞèÒª±à¼­ " << configPath << L" ºóÖØĞÂÔËĞĞ¡£\n";
+            wcout << L"é…ç½®æ–‡ä»¶å·²åˆ›å»ºï¼Œè¯·æ ¹æ®éœ€è¦ç¼–è¾‘ " << configPath << L" åé‡æ–°è¿è¡Œã€‚\n";
         }
         return 0;
     }
 
-    // ¶ÁÈ¡¶¯Ì¬·şÎñÃû
+    // è¯»å–åŠ¨æ€æœåŠ¡å
     std::wstring serviceName = GetConfiguredServiceName();
     std::wstring serviceDesc = GetConfiguredServiceDescription();
 
-    // ÃüÁîĞĞ²ÎÊı´¦Àí
+    // å‘½ä»¤è¡Œå‚æ•°å¤„ç†
     if (argc == 2) {
         wstring arg = argv[1];
 
@@ -70,15 +70,15 @@ int wmain(int argc, wchar_t* argv[]) {
             WinSvcMgr svcMgr(serviceName);
             wstring modulePath = GetCurrentProcessPath();
             if (svcMgr.Install(modulePath)) {
-                // ÉèÖÃ·şÎñÃèÊö
+                // è®¾ç½®æœåŠ¡æè¿°
                 if (!SetServiceDescription(serviceName, serviceDesc)) {
-                    wcout << L"¾¯¸æ£ºÉèÖÃ·şÎñÃèÊöÊ§°Ü£¨´íÎóÂë£º" << GetLastError() << L"£©\n";
+                    wcout << L"è­¦å‘Šï¼šè®¾ç½®æœåŠ¡æè¿°å¤±è´¥ï¼ˆé”™è¯¯ç ï¼š" << GetLastError() << L"ï¼‰\n";
                 }
-                wcout << L"·şÎñ°²×°³É¹¦¡£·şÎñÃû£º" << serviceName << L"\n";
+                wcout << L"æœåŠ¡å®‰è£…æˆåŠŸã€‚æœåŠ¡åï¼š" << serviceName << L"\n";
                 return 0;
             }
             else {
-                wcout << L"·şÎñ°²×°Ê§°Ü£¬´íÎóÂë: " << svcMgr.GetLastError() << endl;
+                wcout << L"æœåŠ¡å®‰è£…å¤±è´¥ï¼Œé”™è¯¯ç : " << svcMgr.GetLastError() << endl;
                 return 1;
             }
         }
@@ -87,11 +87,11 @@ int wmain(int argc, wchar_t* argv[]) {
             RequireAdminPrivilege();
             WinSvcMgr svcMgr(serviceName);
             if (svcMgr.Uninstall()) {
-                wcout << L"·şÎñĞ¶ÔØ³É¹¦¡£·şÎñÃû£º" << serviceName << L"\n";
+                wcout << L"æœåŠ¡å¸è½½æˆåŠŸã€‚æœåŠ¡åï¼š" << serviceName << L"\n";
                 return 0;
             }
             else {
-                wcout << L"·şÎñĞ¶ÔØÊ§°Ü£¬´íÎóÂë: " << svcMgr.GetLastError() << endl;
+                wcout << L"æœåŠ¡å¸è½½å¤±è´¥ï¼Œé”™è¯¯ç : " << svcMgr.GetLastError() << endl;
                 return 1;
             }
         }
@@ -108,12 +108,12 @@ int wmain(int argc, wchar_t* argv[]) {
             }
         }
 
-        wcout << L"ÎŞĞ§²ÎÊı£¡Ö§³Ö£º/install »ò /uninstall »ò /query\n";
+        wcout << L"æ— æ•ˆå‚æ•°ï¼æ”¯æŒï¼š/install æˆ– /uninstall æˆ– /query\n";
         return 1;
     }
 
-    // ·şÎñÄ£Ê½Æô¶¯£º¶¯Ì¬¹¹½¨·şÎñ·Ö·¢±í
-    // ĞèÒª±£Ö¤·şÎñÃû×Ö·û´®ÔÚ·Ö·¢±íÉúÃüÖÜÆÚÄÚÓĞĞ§£¨Ê¹ÓÃ¾²Ì¬»òÈ«¾Ö£©
+    // æœåŠ¡æ¨¡å¼å¯åŠ¨ï¼šåŠ¨æ€æ„å»ºæœåŠ¡åˆ†å‘è¡¨
+    // éœ€è¦ä¿è¯æœåŠ¡åå­—ç¬¦ä¸²åœ¨åˆ†å‘è¡¨ç”Ÿå‘½å‘¨æœŸå†…æœ‰æ•ˆï¼ˆä½¿ç”¨é™æ€æˆ–å…¨å±€ï¼‰
     static std::wstring dynamicServiceName = serviceName;
     SERVICE_TABLE_ENTRYW table[] = {
         {dynamicServiceName.data(), ServiceMain},
@@ -121,7 +121,7 @@ int wmain(int argc, wchar_t* argv[]) {
     };
 
     if (!StartServiceCtrlDispatcherW(table)) {
-        wcout << L"Æô¶¯·şÎñµ÷¶ÈÆ÷Ê§°Ü£¬´íÎóÂë:" << GetLastError() << endl;
+        wcout << L"å¯åŠ¨æœåŠ¡è°ƒåº¦å™¨å¤±è´¥ï¼Œé”™è¯¯ç :" << GetLastError() << endl;
         return 1;
     }
     return 0;

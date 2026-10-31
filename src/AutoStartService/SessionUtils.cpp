@@ -1,4 +1,4 @@
-#include <WinUtils/WinPch.h>
+ï»¿#include <WinUtils/WinPch.h>
 
 #include "SessionUtils.h"
 #include <windows.h>
@@ -32,27 +32,27 @@ bool GetUserTokenFromSessionId(DWORD sessionId, UniqueHandle& token) {
 
 DWORD StartProcessInUserSession(const std::wstring& appPath, const std::wstring& args,
     const std::wstring& workingDir, int showWnd) {
-    // ²ÎÊıĞ£Ñé
+    // å‚æ•°æ ¡éªŒ
     if (appPath.empty()) {
         OutputDebugStringW(L"StartProcessInUserSession: appPath is empty\n");
         return 0;
     }
 
-    // »ñÈ¡»î¶¯»á»° ID
+    // è·å–æ´»åŠ¨ä¼šè¯ ID
     DWORD sessionId = 0;
     if (!GetActiveSessionId(sessionId)) {
         OutputDebugStringW(L"GetActiveSessionId failed\n");
         return 0;
     }
 
-    // »ñÈ¡¸Ã»á»°µÄÓÃ»§ÁîÅÆ£¨ÒÑÊÇÖ÷ÁîÅÆ£©
+    // è·å–è¯¥ä¼šè¯çš„ç”¨æˆ·ä»¤ç‰Œï¼ˆå·²æ˜¯ä¸»ä»¤ç‰Œï¼‰
     UniqueHandle userToken;
     if (!GetUserTokenFromSessionId(sessionId, userToken)) {
         OutputDebugStringW(L"GetUserTokenFromSessionId failed\n");
         return 0;
     }
 
-    // ¹¹½¨ÃüÁîĞĞ
+    // æ„å»ºå‘½ä»¤è¡Œ
     std::wstring cmdLine;
     if (appPath.find(L' ') != std::wstring::npos)
         cmdLine = L"\"" + appPath + L"\"";
@@ -61,13 +61,13 @@ DWORD StartProcessInUserSession(const std::wstring& appPath, const std::wstring&
     if (!args.empty())
         cmdLine += L" " + args;
 
-    // Æô¶¯ĞÅÏ¢£ºÖ¸¶¨½»»¥Ê½×ÀÃæ£¬ÏÔÊ¾´°¿Ú·ç¸ñ
+    // å¯åŠ¨ä¿¡æ¯ï¼šæŒ‡å®šäº¤äº’å¼æ¡Œé¢ï¼Œæ˜¾ç¤ºçª—å£é£æ ¼
     STARTUPINFOW si = { sizeof(si) };
     si.lpDesktop = const_cast<LPWSTR>(L"winsta0\\default");
     si.dwFlags = STARTF_USESHOWWINDOW;
     si.wShowWindow = static_cast<WORD>(showWnd);
 
-    // È·¶¨¹¤×÷Ä¿Â¼
+    // ç¡®å®šå·¥ä½œç›®å½•
     std::wstring effectiveWorkDir = workingDir;
     if (effectiveWorkDir.empty()) {
         size_t pos = appPath.find_last_of(L"\\/");
@@ -75,11 +75,11 @@ DWORD StartProcessInUserSession(const std::wstring& appPath, const std::wstring&
             effectiveWorkDir = appPath.substr(0, pos + 1);
     }
 
-    // ´´½¨ÓÃ»§»·¾³¿é
+    // åˆ›å»ºç”¨æˆ·ç¯å¢ƒå—
     LPVOID envBlock = nullptr;
     if (!CreateEnvironmentBlock(&envBlock, userToken.get(), FALSE)) {
         OutputDebugStringW(L"CreateEnvironmentBlock failed, using service environment\n");
-        // envBlock ±£³Ö nullptr£¬½ø³Ì½«¼Ì³Ğ·şÎñ»·¾³
+        // envBlock ä¿æŒ nullptrï¼Œè¿›ç¨‹å°†ç»§æ‰¿æœåŠ¡ç¯å¢ƒ
     }
 
     PROCESS_INFORMATION pi = {};

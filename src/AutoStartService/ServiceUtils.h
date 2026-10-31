@@ -1,4 +1,4 @@
-#ifndef SERVICEUTILS_H
+﻿#ifndef SERVICEUTILS_H
 #define SERVICEUTILS_H
 
 #include <windows.h>

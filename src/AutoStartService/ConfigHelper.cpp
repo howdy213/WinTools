@@ -1,4 +1,4 @@
-#include "ConfigHelper.h"
+﻿#include "ConfigHelper.h"
 #include "Common.h"
 #include <WinUtils/INI.h>
 #include <WinUtils/WinUtils.h>

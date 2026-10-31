@@ -1,4 +1,4 @@
-#ifndef SESSIONUTILS_H
+﻿#ifndef SESSIONUTILS_H
 #define SESSIONUTILS_H
 
 #include "common.h"
