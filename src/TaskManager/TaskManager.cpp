@@ -2,13 +2,12 @@
 #include "WinUtils/WinUtils.h"
 #include "WinUtils/Console.h"
 #include "WinUtils/INI.h"
+#include "WinUtils/Logger.h"
 #include <windows.h>
-#include <iostream>
 #include <vector>
 #include <string>
 #include <sstream>
 #include <algorithm>
-#include <chrono>
 #include <filesystem>
 
 using namespace std;
@@ -47,7 +46,7 @@ static vector<TimedTask> ReadTasks(const wstring& path) {
     INIStructure data;
 
     if (!iniFile.read(data)) {
-        wcout << L"无法读取配置文件：" << path << endl;
+        WuLog::Error(L"无法读取配置文件：{}", path);
         return tasks;
     }
 
@@ -67,14 +66,14 @@ static vector<TimedTask> ReadTasks(const wstring& path) {
             // 时间段模式
             if (!ParseTime(startTimeStr, task.startHour, task.startMinute, task.startSecond) ||
                 !ParseTime(endTimeStr, task.endHour, task.endMinute, task.endSecond)) {
-                wcout << L"跳过 [" << sectionName << L"]：StartTime/EndTime 格式无效" << endl;
+                WuLog::Warn(L"跳过 [{}]：StartTime/EndTime 格式无效", sectionName);
                 continue;
             }
             // 简单校验：不允许跨天（开始时间 <= 结束时间）
             int startSec = task.startHour * 3600 + task.startMinute * 60 + task.startSecond;
             int endSec = task.endHour * 3600 + task.endMinute * 60 + task.endSecond;
             if (startSec > endSec) {
-                wcout << L"跳过 [" << sectionName << L"]：时间段不支持跨天（StartTime 必须早于 EndTime）" << endl;
+                WuLog::Warn(L"跳过 [{}]：时间段不支持跨天（StartTime 必须早于 EndTime）", sectionName);
                 continue;
             }
             task.useExactTime = false;
@@ -83,7 +82,7 @@ static vector<TimedTask> ReadTasks(const wstring& path) {
             // 精确时间点模式
             wstring timeStr = kvMap.get(L"Time");
             if (!ParseTime(timeStr, task.hour, task.minute, task.second)) {
-                wcout << L"跳过 [" << sectionName << L"]：时间格式无效" << endl;
+                WuLog::Warn(L"跳过 [{}]：时间格式无效", sectionName);
                 continue;
             }
             task.useExactTime = true;
@@ -91,7 +90,7 @@ static vector<TimedTask> ReadTasks(const wstring& path) {
 
         task.launch.program = kvMap.get(L"Program");
         if (task.launch.program.empty()) {
-            wcout << L"跳过 [" << sectionName << L"]：缺少 Program 字段" << endl;
+            WuLog::Warn(L"跳过 [{}]：缺少 Program 字段", sectionName);
             continue;
         }
         task.launch.params = kvMap.get(L"Params");
@@ -182,28 +181,34 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
 
     EnsureSingleInstance(false);
 
-    wstring iniPath = lpCmdLine;
+    // ---- 统一日志输出：文件 + 控制台 + Debug ----
+    LoggerCore::Inst().SetDefaultStrategies(
+        GetCurrentProcessDir() + L"TaskManager.log");
+    LoggerCore::Inst().AddConsoleStrategy();
+    LoggerCore::Inst().EnableApartment(DftLogger);
+
+    WuLog::Info(L"程序启动");
+
+    wstring iniPath = lpCmdLine ? lpCmdLine : L"";
     if (iniPath.empty())
         iniPath = GetCurrentProcessDir() + L"tasks.ini";
 
     if (GetFileAttributesW(iniPath.c_str()) == INVALID_FILE_ATTRIBUTES) {
         CreateSampleIni(iniPath);
-        wcout << L"未找到配置文件，已创建示例文件：" << iniPath << endl;
-        wcout << L"请编辑后重新运行程序。" << endl;
-        Sleep(5000);
+        WuLog::Warn(L"未找到配置文件，已创建示例文件：{}", iniPath);
+        WuLog::Info(L"请编辑后重新运行程序。");
         return 0;
     }
 
     auto tasks = ReadTasks(iniPath);
     if (tasks.empty()) {
-        wcout << L"未找到有效任务，请检查INI文件：" << iniPath << endl;
-        Sleep(5000);
+        WuLog::Error(L"INI 配置文件无效，未找到任何有效任务：{}", iniPath);
         return 1;
     }
 
     vector<char> executed(tasks.size(), 0);
     FILETIME lastWrite = GetFileLastWriteTime(iniPath);
-    wcout << L"已加载 " << tasks.size() << L" 个任务，监视文件修改中..." << endl;
+    WuLog::Info(L"已加载 {} 个任务，监视文件修改中...", tasks.size());
 
     while (true) {
         SYSTEMTIME st;
@@ -221,10 +226,10 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
             if (!newTasks.empty()) {
                 tasks = move(newTasks);
                 executed.assign(tasks.size(), 0);
-                wcout << L"重新加载配置，当前任务数：" << tasks.size() << endl;
+                WuLog::Info(L"重新加载配置，当前任务数：{}", tasks.size());
             }
             else {
-                wcout << L"配置文件无效，保留原有任务。" << endl;
+                WuLog::Warn(L"配置文件无效，保留原有任务：{}", iniPath);
             }
         }
 
@@ -236,9 +241,9 @@ int WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance,
                     tasks[i].launch.params,
                     tasks[i].launch.workDir,
                     tasks[i].launch.showWnd))
-                    wcout << L"执行任务 [" << tasks[i].name << L"] 成功" << endl;
+                    WuLog::Info(L"执行任务 [{}] 成功", tasks[i].name);
                 else
-                    wcout << L"执行任务 [" << tasks[i].name << L"] 失败" << endl;
+                    WuLog::Error(L"执行任务 [{}] 失败", tasks[i].name);
                 executed[i] = 1;
             }
         }
